@@ -111,6 +111,7 @@ async function getMealConfig(data) {
     const defaultResult = await db.collection('systemConfig')
       .where({ type: 'mealDefault' })
       .get();
+    console.log('查询systemConfig结果:', JSON.stringify(defaultResult.data));
     if (defaultResult.data.length > 0) {
       defaultConfig = {
         weekendClosed: defaultResult.data[0].weekendClosed === true,
@@ -118,7 +119,7 @@ async function getMealConfig(data) {
       };
     }
   } catch (err) {
-    console.log('获取默认配置失败，使用默认值');
+    console.log('获取默认配置失败:', err.message);
   }
 
   // 判断日期类型
@@ -490,11 +491,15 @@ async function getDefaultConfig() {
  */
 async function saveDefaultConfig(data, openid) {
   const { weekendClosed, holidayClosed } = data;
+  
+  console.log('saveDefaultConfig 收到参数:', JSON.stringify(data));
 
   try {
     const existing = await db.collection('systemConfig')
       .where({ type: 'mealDefault' })
       .get();
+    
+    console.log('查询现有配置:', JSON.stringify(existing.data));
 
     if (existing.data.length > 0) {
       await db.collection('systemConfig').doc(existing.data[0]._id).update({
@@ -505,8 +510,9 @@ async function saveDefaultConfig(data, openid) {
           updateTime: new Date()
         }
       });
+      console.log('更新配置成功');
     } else {
-      await db.collection('systemConfig').add({
+      const addResult = await db.collection('systemConfig').add({
         data: {
           type: 'mealDefault',
           weekendClosed: !!weekendClosed,
@@ -516,11 +522,12 @@ async function saveDefaultConfig(data, openid) {
           updateTime: new Date()
         }
       });
+      console.log('新增配置成功:', addResult._id);
     }
 
     return { success: true };
   } catch (err) {
-    console.error('保存默认配置失败:', err);
+    console.error('保存默认配置失败:', err.message, err.stack);
     return { success: false, error: err.message };
   }
 }
