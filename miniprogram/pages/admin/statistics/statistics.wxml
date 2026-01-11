@@ -1,0 +1,268 @@
+<!--订餐统计 - 厨师视角-->
+<view class="page-container">
+  <!-- 视图切换 -->
+  <view class="view-tabs">
+    <view class="tab-item {{viewMode === 'day' ? 'active' : ''}}" bindtap="switchView" data-mode="day">日视图</view>
+    <view class="tab-item {{viewMode === 'week' ? 'active' : ''}}" bindtap="switchView" data-mode="week">周视图</view>
+  </view>
+
+  <!-- 日视图 -->
+  <view wx:if="{{viewMode === 'day'}}">
+    <!-- 快捷日期切换 -->
+    <view class="quick-dates">
+      <view 
+        class="quick-btn {{selectedDate === todayDate ? 'active' : ''}}" 
+        bindtap="selectQuickDate" 
+        data-type="today"
+      >今天</view>
+      <view 
+        class="quick-btn {{selectedDate === tomorrowDate ? 'active' : ''}}" 
+        bindtap="selectQuickDate" 
+        data-type="tomorrow"
+      >明天</view>
+      <view 
+        class="quick-btn {{selectedDate === afterTomorrowDate ? 'active' : ''}}" 
+        bindtap="selectQuickDate" 
+        data-type="afterTomorrow"
+      >后天</view>
+    </view>
+    
+    <!-- 日期选择器单独一行 -->
+    <view class="date-picker-row">
+      <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+        <view class="date-picker-btn">
+          <text class="picker-icon">📅</text>
+          <text class="picker-text">{{selectedDate}}</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 当前日期显示 -->
+    <view class="date-display">
+      <text class="date-text">{{displayDateText}}</text>
+      <text class="refresh-btn" bindtap="onRefresh">🔄</text>
+    </view>
+    
+    <!-- 最后更新时间 -->
+    <view class="last-refresh" wx:if="{{lastRefreshTime}}">
+      <text>最后更新: {{lastRefreshTime}}（每30秒自动刷新）</text>
+    </view>
+
+    <!-- 三餐数量 - 超大字体 -->
+    <view class="meal-stats">
+      <view class="meal-row" bindtap="showMealDetail" data-meal="breakfast">
+        <view class="meal-left">
+          <text class="meal-emoji">🌅</text>
+          <text class="meal-name">早餐</text>
+        </view>
+        <view class="meal-right">
+          <text class="meal-num">{{stats.breakfast}}</text>
+          <text class="meal-unit">人</text>
+        </view>
+      </view>
+
+      <view class="meal-row" bindtap="showMealDetail" data-meal="lunch">
+        <view class="meal-left">
+          <text class="meal-emoji">🍜</text>
+          <text class="meal-name">午餐</text>
+        </view>
+        <view class="meal-right">
+          <text class="meal-num">{{stats.lunch}}</text>
+          <text class="meal-unit">人</text>
+        </view>
+      </view>
+
+      <view class="meal-row" bindtap="showMealDetail" data-meal="dinner">
+        <view class="meal-left">
+          <text class="meal-emoji">🌙</text>
+          <text class="meal-name">晚餐</text>
+        </view>
+        <view class="meal-right">
+          <text class="meal-num">{{stats.dinner}}</text>
+          <text class="meal-unit">人</text>
+        </view>
+      </view>
+      
+      <!-- 合计行 -->
+      <view class="meal-row total-meal-row">
+        <view class="meal-left">
+          <text class="meal-emoji">📊</text>
+          <text class="meal-name">合计</text>
+        </view>
+        <view class="meal-right">
+          <text class="meal-num total-num">{{stats.breakfast + stats.lunch + stats.dinner}}</text>
+          <text class="meal-unit">人次</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 点击查看名单提示 -->
+    <view class="tip-text">点击餐次可查看订餐名单</view>
+  </view>
+
+  <!-- 周视图 -->
+  <view wx:if="{{viewMode === 'week'}}" class="week-view">
+    <!-- 最后更新时间 -->
+    <view class="last-refresh" wx:if="{{lastRefreshTime}}">
+      <text>最后更新: {{lastRefreshTime}}（每30秒自动刷新）</text>
+    </view>
+    
+    <!-- 周切换 -->
+    <view class="week-nav">
+      <view class="week-arrow" bindtap="prevWeek">‹</view>
+      <text class="week-title">{{weekTitle}}</text>
+      <view class="week-arrow" bindtap="nextWeek">›</view>
+      <text class="week-refresh" bindtap="loadWeekData">🔄</text>
+    </view>
+
+    <!-- 周统计表格 -->
+    <view class="week-table">
+      <view class="table-header">
+        <view class="table-cell date-cell">日期</view>
+        <view class="table-cell">🌅早</view>
+        <view class="table-cell">🍜午</view>
+        <view class="table-cell">🌙晚</view>
+        <view class="table-cell total-cell">合计</view>
+      </view>
+      <view wx:for="{{weekData}}" wx:key="date" class="table-row {{item.isToday ? 'today-row' : ''}} {{item.isWeekend ? 'weekend-row' : ''}}">
+        <view class="table-cell date-cell">
+          <text class="cell-date">{{item.dateShort}}</text>
+          <text class="cell-weekday">{{item.weekday}}</text>
+        </view>
+        <view class="table-cell">{{item.breakfast}}</view>
+        <view class="table-cell">{{item.lunch}}</view>
+        <view class="table-cell">{{item.dinner}}</view>
+        <view class="table-cell total-cell">{{item.total}}</view>
+      </view>
+      <view class="table-row total-row">
+        <view class="table-cell date-cell">本周合计</view>
+        <view class="table-cell">{{weekTotal.breakfast}}</view>
+        <view class="table-cell">{{weekTotal.lunch}}</view>
+        <view class="table-cell">{{weekTotal.dinner}}</view>
+        <view class="table-cell total-cell">{{weekTotal.total}}</view>
+      </view>
+    </view>
+
+    <!-- 周对比 -->
+    <view wx:if="{{lastWeekTotal.total > 0}}" class="week-compare">
+      <text class="compare-title">与上周对比</text>
+      <view class="compare-row">
+        <text>早餐: {{weekTotal.breakfast - lastWeekTotal.breakfast >= 0 ? '+' : ''}}{{weekTotal.breakfast - lastWeekTotal.breakfast}}</text>
+        <text>午餐: {{weekTotal.lunch - lastWeekTotal.lunch >= 0 ? '+' : ''}}{{weekTotal.lunch - lastWeekTotal.lunch}}</text>
+        <text>晚餐: {{weekTotal.dinner - lastWeekTotal.dinner >= 0 ? '+' : ''}}{{weekTotal.dinner - lastWeekTotal.dinner}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导出按钮 -->
+  <view class="export-section">
+    <button class="export-btn" bindtap="exportData">📋 复制统计信息</button>
+    <button class="export-btn excel-btn" bindtap="showExportExcel">📊 导出Excel报表</button>
+    <button class="export-btn predict-btn" bindtap="showPredictionPanel">🔮 AI用量预测</button>
+  </view>
+
+  <!-- Excel导出弹窗 -->
+  <view wx:if="{{showExportModal}}" class="export-modal">
+    <view class="modal-mask" bindtap="hideExportModal"></view>
+    <view class="modal-content export-content">
+      <view class="modal-header">
+        <text class="modal-title">导出Excel报表</text>
+        <text class="modal-close" bindtap="hideExportModal">×</text>
+      </view>
+      <view class="export-form">
+        <view class="form-item">
+          <text class="form-label">开始日期</text>
+          <picker mode="date" value="{{exportStartDate}}" bindchange="onExportStartChange">
+            <view class="form-picker">{{exportStartDate || '请选择'}}</view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <text class="form-label">结束日期</text>
+          <picker mode="date" value="{{exportEndDate}}" bindchange="onExportEndChange">
+            <view class="form-picker">{{exportEndDate || '请选择'}}</view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <text class="form-label">餐次筛选</text>
+          <picker mode="selector" range="{{['全部', '早餐', '午餐', '晚餐']}}" bindchange="onExportMealChange">
+            <view class="form-picker">{{exportMealType === '' ? '全部' : (exportMealType === 'breakfast' ? '早餐' : (exportMealType === 'lunch' ? '午餐' : '晚餐'))}}</view>
+          </picker>
+        </view>
+        <button class="confirm-export-btn" bindtap="doExportExcel" disabled="{{exporting}}">
+          {{exporting ? '导出中...' : '确认导出'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 明细弹窗 -->
+  <view wx:if="{{showDetail}}" class="detail-modal">
+    <view class="modal-mask" bindtap="hideDetail"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">{{detailMealName}} {{detailCount}}人</text>
+        <text class="modal-close" bindtap="hideDetail">×</text>
+      </view>
+      <scroll-view class="modal-body" scroll-y>
+        <view wx:if="{{detailList.length === 0}}" class="no-data">暂无订餐</view>
+        <view wx:for="{{detailList}}" wx:key="_id" class="detail-item">
+          <text class="detail-index">{{index + 1}}</text>
+          <view class="detail-info">
+            <text class="detail-name">{{item.userName || '未知'}}</text>
+            <text class="detail-dept">{{item.department || '未知部门'}}</text>
+          </view>
+          <text class="detail-time">{{item.createTimeText}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 预测弹窗 -->
+  <view wx:if="{{showPrediction}}" class="prediction-modal">
+    <view class="modal-mask" bindtap="hidePrediction"></view>
+    <view class="modal-content prediction-content">
+      <view class="modal-header">
+        <text class="modal-title">🔮 AI用量预测</text>
+        <text class="modal-close" bindtap="hidePrediction">×</text>
+      </view>
+      <view class="prediction-body">
+        <view wx:if="{{loadingPrediction}}" class="loading-prediction">
+          <text>正在分析历史数据...</text>
+        </view>
+        <view wx:elif="{{predictions.length === 0}}" class="no-prediction">
+          <text>暂无预测数据</text>
+        </view>
+        <view wx:else class="prediction-list">
+          <view wx:for="{{predictions}}" wx:key="date" class="prediction-item">
+            <view class="prediction-date">
+              <text class="date-label">{{item.dateText}}</text>
+              <text class="quality-tag {{item.dataQuality}}">{{item.qualityText}}</text>
+            </view>
+            <view class="prediction-meals">
+              <view class="prediction-meal">
+                <text class="meal-icon">🌅</text>
+                <text class="meal-predict">{{item.breakfast.predicted}}</text>
+                <text class="meal-range" wx:if="{{item.breakfast.range}}">({{item.breakfast.range.min}}-{{item.breakfast.range.max}})</text>
+              </view>
+              <view class="prediction-meal">
+                <text class="meal-icon">🍜</text>
+                <text class="meal-predict">{{item.lunch.predicted}}</text>
+                <text class="meal-range" wx:if="{{item.lunch.range}}">({{item.lunch.range.min}}-{{item.lunch.range.max}})</text>
+              </view>
+              <view class="prediction-meal">
+                <text class="meal-icon">🌙</text>
+                <text class="meal-predict">{{item.dinner.predicted}}</text>
+                <text class="meal-range" wx:if="{{item.dinner.range}}">({{item.dinner.range.min}}-{{item.dinner.range.max}})</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="prediction-tip">
+          <text>预测基于过去4周同星期数据，括号内为预估范围</text>
+        </view>
+        <button class="refresh-predict-btn" bindtap="refreshPrediction">刷新预测</button>
+      </view>
+    </view>
+  </view>
+</view>

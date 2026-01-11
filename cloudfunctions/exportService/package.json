@@ -1,0 +1,10 @@
+{
+  "name": "export-service",
+  "version": "1.0.0",
+  "description": "Excel报表导出服务",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "xlsx": "^0.18.5"
+  }
+}

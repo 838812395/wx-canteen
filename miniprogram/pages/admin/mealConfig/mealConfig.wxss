@@ -1,0 +1,667 @@
+/* 餐次配置管理页面样式 - 增强版 */
+.page-container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding: 20rpx;
+  padding-bottom: 40rpx;
+  box-sizing: border-box;
+}
+
+/* 视图切换 */
+.view-tabs {
+  display: flex;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 8rpx;
+  margin-bottom: 20rpx;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: #666;
+  border-radius: 12rpx;
+}
+
+.tab-item.active {
+  background: #2c3e50;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* 日期选择区域 */
+.date-section {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.section-desc {
+  font-size: 22rpx;
+  color: #999;
+  margin-left: 12rpx;
+}
+
+.batch-btn {
+  font-size: 24rpx;
+  color: #2c3e50;
+  padding: 10rpx 20rpx;
+  background: #f0f0f0;
+  border-radius: 20rpx;
+}
+
+.date-list {
+  display: flex;
+  white-space: nowrap;
+}
+
+.date-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 110rpx;
+  padding: 16rpx 8rpx;
+  margin-right: 16rpx;
+  background: #f5f5f5;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+  position: relative;
+  border: 1rpx solid transparent;
+}
+
+.date-item.active {
+  background: #2c3e50;
+}
+
+.date-item.tomorrow {
+  border: 2rpx solid #2c3e50;
+}
+
+/* 周末样式 */
+.date-item.type-weekend {
+  background: #fff5f5;
+  border-color: #ffccc7;
+}
+
+.date-item.type-weekend .date-weekday,
+.date-item.type-weekend .date-day {
+  color: #cf1322;
+}
+
+/* 节假日样式 */
+.date-item.type-holiday {
+  background: #fff7e6;
+  border-color: #ffd591;
+}
+
+.date-item.type-holiday .date-weekday,
+.date-item.type-holiday .date-day {
+  color: #d46b08;
+}
+
+/* 选中状态覆盖 */
+.date-item.active .date-weekday,
+.date-item.active .date-day {
+  color: #fff !important;
+}
+
+.date-item.active.type-weekend,
+.date-item.active.type-holiday {
+  background: #2c3e50;
+}
+
+.date-weekday {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 4rpx;
+  line-height: 1.2;
+}
+
+.date-item.active .date-weekday {
+  color: rgba(255,255,255,0.8);
+}
+
+.date-day {
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #333;
+  line-height: 1.2;
+}
+
+.date-item.active .date-day {
+  color: #fff;
+}
+
+/* 日期标签 */
+.date-tag {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  font-size: 16rpx;
+  padding: 2rpx 6rpx;
+  background: #ff4d4f;
+  color: #fff;
+  border-radius: 6rpx;
+}
+
+.date-tag.weekend {
+  background: #faad14;
+}
+
+/* 日期提示 */
+.date-notice {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding: 16rpx 20rpx;
+  background: #fff7e6;
+  border-radius: 12rpx;
+  border: 1rpx solid #ffd591;
+}
+
+.date-notice.weekend {
+  background: #fff1f0;
+  border-color: #ffccc7;
+}
+
+.notice-icon {
+  font-size: 28rpx;
+  margin-right: 10rpx;
+}
+
+.notice-text {
+  font-size: 24rpx;
+  color: #d46b08;
+  flex: 1;
+}
+
+.date-notice.weekend .notice-text {
+  color: #cf1322;
+}
+
+.quick-close-btn {
+  font-size: 22rpx;
+  color: #fff;
+  padding: 8rpx 16rpx;
+  background: #e74c3c;
+  border-radius: 16rpx;
+}
+
+/* 配置列表区域 */
+.config-section {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.config-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.config-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background: #fafafa;
+  border-radius: 12rpx;
+}
+
+.config-item.closed {
+  background: #fff2f0;
+}
+
+.meal-icon {
+  font-size: 44rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.config-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.config-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.status-tag {
+  font-size: 22rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+  display: inline-block;
+  width: fit-content;
+}
+
+.status-tag.open {
+  color: #27ae60;
+  background: rgba(39, 174, 96, 0.1);
+}
+
+.status-tag.closed {
+  color: #e74c3c;
+  background: rgba(231, 76, 60, 0.1);
+}
+
+.config-reason {
+  font-size: 22rpx;
+  color: #e74c3c;
+  display: block;
+  margin-top: 6rpx;
+}
+
+.meal-switch {
+  flex-shrink: 0;
+  transform: scale(0.9);
+}
+
+/* 日历视图 */
+.calendar-section {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.nav-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  color: #666;
+  background: #f5f5f5;
+  border-radius: 50%;
+}
+
+.month-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.weekday-row {
+  display: flex;
+  margin-bottom: 10rpx;
+}
+
+.weekday-cell {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  color: #999;
+  padding: 10rpx 0;
+}
+
+.calendar-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.calendar-cell {
+  width: 14.28%;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.calendar-cell.other-month .cell-day {
+  color: #ccc;
+}
+
+.calendar-cell.past .cell-day {
+  color: #ccc;
+}
+
+.calendar-cell.today {
+  background: #e6f7ff;
+  border-radius: 8rpx;
+}
+
+.calendar-cell.selected {
+  background: #2c3e50;
+  border-radius: 8rpx;
+}
+
+.calendar-cell.selected .cell-day {
+  color: #fff !important;
+}
+
+.calendar-cell.selected .dot.open {
+  background: #7bed9f;
+}
+
+.calendar-cell.selected .dot.closed {
+  background: #ff6b6b;
+}
+
+.calendar-cell.type-weekend .cell-day {
+  color: #cf1322;
+}
+
+.calendar-cell.type-holiday .cell-day {
+  color: #d46b08;
+}
+
+.cell-day {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.cell-status {
+  display: flex;
+  gap: 4rpx;
+  margin-top: 4rpx;
+}
+
+.dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+}
+
+.dot.open {
+  background: #27ae60;
+}
+
+.dot.closed {
+  background: #e74c3c;
+}
+
+.calendar-legend {
+  display: flex;
+  justify-content: center;
+  gap: 40rpx;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 22rpx;
+  color: #666;
+}
+
+/* 默认配置 */
+.default-config-section {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.default-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.default-item:last-child {
+  border-bottom: none;
+}
+
+.default-label {
+  font-size: 28rpx;
+  color: #333;
+}
+
+/* 说明区域 */
+.tips {
+  background: #fffbe6;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  border: 1rpx solid #ffe58f;
+}
+
+.tips-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #d48806;
+  margin-bottom: 12rpx;
+}
+
+.tips-item {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* 底部弹窗样式 */
+.bottom-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  visibility: hidden;
+}
+
+.bottom-modal.show {
+  visibility: visible;
+}
+
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.bottom-modal.show .modal-overlay {
+  opacity: 1;
+}
+
+.modal-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 30rpx;
+  padding-bottom: calc(30rpx + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s;
+}
+
+.bottom-modal.show .modal-sheet {
+  transform: translateY(0);
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.sheet-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.sheet-close {
+  width: 50rpx;
+  height: 50rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: #999;
+}
+
+.sheet-warning {
+  padding: 16rpx 20rpx;
+  background: #fff7e6;
+  border-radius: 10rpx;
+  margin-bottom: 20rpx;
+  font-size: 26rpx;
+  color: #d46b08;
+}
+
+/* 快捷模板 */
+.template-section {
+  margin-bottom: 20rpx;
+}
+
+.template-label {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.template-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.template-item {
+  padding: 14rpx 24rpx;
+  background: #f5f5f5;
+  border-radius: 20rpx;
+  font-size: 26rpx;
+  color: #666;
+  border: 1rpx solid transparent;
+}
+
+.template-item.active {
+  background: #e6f7ff;
+  color: #1890ff;
+  border-color: #1890ff;
+}
+
+.sheet-form {
+  margin-bottom: 30rpx;
+}
+
+.form-label {
+  font-size: 26rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.form-input {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  padding: 0 24rpx;
+  background: #f5f5f5;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+  color: #333;
+}
+
+.sheet-buttons {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn-cancel, .btn-confirm {
+  flex: 1;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 12rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  text-align: center;
+  border: none;
+}
+
+.btn-cancel {
+  background: #f0f0f0 !important;
+  color: #666 !important;
+}
+
+.btn-confirm {
+  background: #e74c3c !important;
+  color: #fff !important;
+}
+
+/* 批量操作选项 */
+.batch-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.batch-option {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background: #fafafa;
+  border-radius: 12rpx;
+}
+
+.option-icon {
+  font-size: 40rpx;
+  margin-right: 20rpx;
+}
+
+.option-info {
+  flex: 1;
+}
+
+.option-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.option-desc {
+  font-size: 22rpx;
+  color: #999;
+}

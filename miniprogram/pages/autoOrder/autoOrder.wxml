@@ -1,0 +1,80 @@
+<!--自动预约设置页面-->
+<view class="page-container">
+  <!-- 开关 -->
+  <view class="setting-card">
+    <view class="setting-row">
+      <view class="setting-left">
+        <text class="setting-label">开启自动预约</text>
+        <text class="save-status" wx:if="{{saveStatus}}">{{saveStatus}}</text>
+      </view>
+      <switch checked="{{enabled}}" bindchange="toggleEnabled" color="#2c3e50" />
+    </view>
+    <view class="setting-tip">开启后，系统将自动为您预约工作日的餐食</view>
+  </view>
+
+  <!-- 智能跳过设置 -->
+  <view class="setting-card">
+    <view class="setting-title">智能跳过</view>
+    
+    <view class="setting-row border-bottom">
+      <view class="setting-left">
+        <text class="setting-label-sm">跳过法定节假日</text>
+        <text class="setting-desc">春节、国庆等节假日不自动预约</text>
+      </view>
+      <switch checked="{{skipHoliday}}" bindchange="toggleSkipHoliday" color="#2c3e50" />
+    </view>
+    
+    <view class="setting-row">
+      <view class="setting-left">
+        <text class="setting-label-sm">跳过周末</text>
+        <text class="setting-desc">周六、周日不自动预约</text>
+      </view>
+      <switch checked="{{skipWeekend}}" bindchange="toggleSkipWeekend" color="#2c3e50" />
+    </view>
+  </view>
+
+  <!-- 餐次选择 -->
+  <view class="setting-card">
+    <view class="setting-title">餐次选择</view>
+    <view class="meal-list">
+      <view
+        wx:for="{{mealTypes}}"
+        wx:key="value"
+        class="meal-item {{item.checked ? 'active' : ''}}"
+        bindtap="toggleMealType"
+        data-value="{{item.value}}"
+      >{{item.name}}</view>
+    </view>
+  </view>
+
+  <!-- 温馨提示 -->
+  <view class="tips-card">
+    <view class="tips-title">💡 温馨提示</view>
+    <view class="tips-list">
+      <view class="tips-item">• 自动预约默认跳过节假日和周末</view>
+      <view class="tips-item">• 调休工作日会正常自动预约</view>
+      <view class="tips-item">• 节假日如需用餐请手动预约</view>
+      <view class="tips-item">• 请按需预约，避免浪费粮食</view>
+      <view class="tips-item">• 如有变动请及时取消预约</view>
+    </view>
+  </view>
+
+  <!-- 说明 -->
+  <view class="info-card">
+    <view class="info-title">📅 日期说明</view>
+    <view class="info-list">
+      <view class="info-item">
+        <view class="info-dot holiday"></view>
+        <text>红色标记 = 法定节假日</text>
+      </view>
+      <view class="info-item">
+        <view class="info-dot weekend"></view>
+        <text>橙色标记 = 周末</text>
+      </view>
+      <view class="info-item">
+        <view class="info-dot workday"></view>
+        <text>普通样式 = 工作日（含调休）</text>
+      </view>
+    </view>
+  </view>
+</view>

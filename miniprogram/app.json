@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/order/order",
+    "pages/myOrders/myOrders",
+    "pages/mine/mine",
+    "pages/autoOrder/autoOrder",
+    "pages/admin/menuManage/menuManage",
+    "pages/admin/statistics/statistics",
+    "pages/admin/employees/employees",
+    "pages/admin/mealConfig/mealConfig",
+    "pages/orderDetail/orderDetail"
+  ],
+  "window": {
+    "backgroundColor": "#f7f8fa",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "食堂预约点餐",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#2c3e50",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/order/order",
+        "text": "点餐",
+        "iconPath": "images/icons/tab-order.png",
+        "selectedIconPath": "images/icons/tab-order-active.png"
+      },
+      {
+        "pagePath": "pages/myOrders/myOrders",
+        "text": "我的订单",
+        "iconPath": "images/icons/tab-orders.png",
+        "selectedIconPath": "images/icons/tab-orders-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "images/icons/tab-mine.png",
+        "selectedIconPath": "images/icons/tab-mine-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于小程序位置接口的效果展示"
+    }
+  }
+}

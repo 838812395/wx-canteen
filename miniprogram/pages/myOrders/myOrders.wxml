@@ -1,0 +1,206 @@
+<!--我的订单 - 按日期聚合显示，支持分页-->
+<view class="page-container">
+  <!-- 统计卡片 -->
+  <view class="stats-card">
+    <!-- 时间维度统计 -->
+    <view class="stats-row">
+      <view class="stats-item">
+        <text class="stats-num">{{stats.totalOrders}}</text>
+        <text class="stats-label">累计预约</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-num">{{stats.thisMonth}}</text>
+        <text class="stats-label">本月</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-num">{{stats.thisWeek}}</text>
+        <text class="stats-label">近7天</text>
+      </view>
+    </view>
+    <!-- 餐次维度统计 -->
+    <view class="stats-row meal-stats">
+      <view class="stats-item">
+        <text class="stats-num meal-num">{{mealStats.breakfast}}</text>
+        <text class="stats-label">🌅 早餐</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-num meal-num">{{mealStats.lunch}}</text>
+        <text class="stats-label">🍜 午餐</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-num meal-num">{{mealStats.dinner}}</text>
+        <text class="stats-label">🌙 晚餐</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 日期范围 -->
+  <view class="date-range-bar">
+    <view 
+      wx:for="{{dateRangeOptions}}" 
+      wx:key="value"
+      class="range-item {{dateRange === item.value ? 'active' : ''}}"
+      bindtap="switchDateRange"
+      data-range="{{item.value}}"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="current-range" wx:if="{{startDate && endDate}}">
+    <text>{{startDate}} 至 {{endDate}}</text>
+  </view>
+  <view class="current-range" wx:elif="{{dateRange === 'all'}}">
+    <text>全部历史订单</text>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="order-list">
+    <!-- 首次加载中 -->
+    <view wx:if="{{loading && dailyOrders.length === 0}}" class="loading-container">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 加载失败 -->
+    <view wx:elif="{{loadError}}" class="error-container">
+      <text class="error-icon">😕</text>
+      <text class="error-text">加载失败</text>
+      <button class="retry-btn" bindtap="retryLoad">点击重试</button>
+    </view>
+
+    <!-- 无数据 -->
+    <view wx:elif="{{noData}}" class="empty">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">该时间段暂无预约</text>
+      <button class="go-btn" bindtap="goOrder">去预约</button>
+    </view>
+
+    <!-- 订单列表 -->
+    <view wx:else>
+      <!-- 每天一个卡片 -->
+      <view wx:for="{{dailyOrders}}" wx:key="date" class="day-card {{item.isPast ? 'past' : ''}}">
+        <view class="day-header">
+          <view class="day-title-wrap">
+            <text class="day-title">{{item.displayDate}}</text>
+            <text wx:if="{{item.isPast}}" class="status-tag past-tag">已过</text>
+          </view>
+          <!-- 未订提醒 -->
+          <view wx:if="{{!item.isPast && item.unbooked > 0}}" class="unbooked-tip">
+            <text class="unbooked-dot">●</text>
+            <text>{{item.unbooked}}餐未订</text>
+          </view>
+          <!-- 全部已订 -->
+          <view wx:elif="{{!item.isPast && item.unbooked === 0}}" class="all-booked-tip">
+            <text>✓ 已全订</text>
+          </view>
+        </view>
+        
+        <view class="meals-row">
+          <!-- 早餐 -->
+          <view class="meal-slot {{item.breakfast ? (item.breakfast.mealClosed ? 'closed' : 'booked') : 'not-booked'}} {{item.isPast && !item.breakfast ? 'past-empty' : ''}}">
+            <text class="meal-icon">🌅</text>
+            <text class="meal-name">早餐</text>
+            <!-- 已订但餐次已关闭 -->
+            <view wx:if="{{item.breakfast && item.breakfast.mealClosed}}" class="meal-status closed-status">
+              <text class="status-icon">✕</text>
+              <text>已关闭</text>
+            </view>
+            <!-- 已订且正常 -->
+            <view wx:elif="{{item.breakfast}}" class="meal-status booked-status">
+              <text class="status-icon">✓</text>
+              <text>已订</text>
+            </view>
+            <!-- 未订但餐次已关闭 -->
+            <view wx:elif="{{item.breakfastClosed}}" class="meal-status closed-status">
+              <text class="status-icon">✕</text>
+              <text>已关闭</text>
+            </view>
+            <!-- 未订可预约 -->
+            <view wx:elif="{{!item.isPast}}" class="meal-status not-booked-status" catchtap="quickOrder" data-date="{{item.date}}" data-meal="breakfast">
+              <text class="status-icon">○</text>
+              <text>去预约</text>
+            </view>
+            <view wx:else class="meal-status missed-status">
+              <text>未订</text>
+            </view>
+            <!-- 取消按钮：已订且未关闭且未过期 -->
+            <text wx:if="{{item.breakfast && !item.breakfast.mealClosed && !item.isPast}}" class="cancel-btn" catchtap="cancelMeal" data-date="{{item.date}}" data-meal="breakfast">取消</text>
+          </view>
+
+          <!-- 午餐 -->
+          <view class="meal-slot {{item.lunch ? (item.lunch.mealClosed ? 'closed' : 'booked') : 'not-booked'}} {{item.isPast && !item.lunch ? 'past-empty' : ''}}">
+            <text class="meal-icon">🍜</text>
+            <text class="meal-name">午餐</text>
+            <!-- 已订但餐次已关闭 -->
+            <view wx:if="{{item.lunch && item.lunch.mealClosed}}" class="meal-status closed-status">
+              <text class="status-icon">✕</text>
+              <text>已关闭</text>
+            </view>
+            <!-- 已订且正常 -->
+            <view wx:elif="{{item.lunch}}" class="meal-status booked-status">
+              <text class="status-icon">✓</text>
+              <text>已订</text>
+            </view>
+            <!-- 未订但餐次已关闭 -->
+            <view wx:elif="{{item.lunchClosed}}" class="meal-status closed-status">
+              <text class="status-icon">✕</text>
+              <text>已关闭</text>
+            </view>
+            <!-- 未订可预约 -->
+            <view wx:elif="{{!item.isPast}}" class="meal-status not-booked-status" catchtap="quickOrder" data-date="{{item.date}}" data-meal="lunch">
+              <text class="status-icon">○</text>
+              <text>去预约</text>
+            </view>
+            <view wx:else class="meal-status missed-status">
+              <text>未订</text>
+            </view>
+            <text wx:if="{{item.lunch && !item.lunch.mealClosed && !item.isPast}}" class="cancel-btn" catchtap="cancelMeal" data-date="{{item.date}}" data-meal="lunch">取消</text>
+          </view>
+
+          <!-- 晚餐 -->
+          <view class="meal-slot {{item.dinner ? (item.dinner.mealClosed ? 'closed' : 'booked') : 'not-booked'}} {{item.isPast && !item.dinner ? 'past-empty' : ''}}">
+            <text class="meal-icon">🌙</text>
+            <text class="meal-name">晚餐</text>
+            <!-- 已订但餐次已关闭 -->
+            <view wx:if="{{item.dinner && item.dinner.mealClosed}}" class="meal-status closed-status">
+              <text class="status-icon">✕</text>
+              <text>已关闭</text>
+            </view>
+            <!-- 已订且正常 -->
+            <view wx:elif="{{item.dinner}}" class="meal-status booked-status">
+              <text class="status-icon">✓</text>
+              <text>已订</text>
+            </view>
+            <!-- 未订但餐次已关闭 -->
+            <view wx:elif="{{item.dinnerClosed}}" class="meal-status closed-status">
+              <text class="status-icon">✕</text>
+              <text>已关闭</text>
+            </view>
+            <!-- 未订可预约 -->
+            <view wx:elif="{{!item.isPast}}" class="meal-status not-booked-status" catchtap="quickOrder" data-date="{{item.date}}" data-meal="dinner">
+              <text class="status-icon">○</text>
+              <text>去预约</text>
+            </view>
+            <view wx:else class="meal-status missed-status">
+              <text>未订</text>
+            </view>
+            <text wx:if="{{item.dinner && !item.dinner.mealClosed && !item.isPast}}" class="cancel-btn" catchtap="cancelMeal" data-date="{{item.date}}" data-meal="dinner">取消</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部状态 -->
+      <view class="list-footer">
+        <view wx:if="{{loadingMore}}" class="loading-more">
+          <view class="loading-spinner small"></view>
+          <text>加载中...</text>
+        </view>
+        <view wx:elif="{{!hasMore && dailyOrders.length > 0}}" class="no-more">
+          <text>— 没有更多了 —</text>
+        </view>
+        <view wx:elif="{{hasMore}}" class="has-more">
+          <text>上拉加载更多</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,91 @@
+<!--点餐页面-->
+<view class="page-container">
+  <!-- 自动预约入口 -->
+  <view class="auto-order-bar" bindtap="openAutoOrderSettings">
+    <view class="auto-order-left">
+      <text class="auto-order-icon">⏰</text>
+      <text class="auto-order-text">自动预约</text>
+      <text class="auto-order-status {{autoOrderEnabled ? 'on' : ''}}">{{autoOrderEnabled ? '已开启' : '未开启'}}</text>
+    </view>
+    <text class="auto-order-arrow">›</text>
+  </view>
+
+  <!-- 日期选择器 -->
+  <view class="date-section">
+    <view class="section-title">选择日期</view>
+    <scroll-view class="date-list" scroll-x>
+      <view
+        wx:for="{{dateList}}"
+        wx:key="date"
+        class="date-item {{selectedDate === item.date ? 'active' : ''}} {{item.isTomorrow ? 'tomorrow' : ''}} type-{{item.type}}"
+        bindtap="selectDate"
+        data-date="{{item.date}}"
+      >
+        <text class="date-weekday">{{item.isTomorrow ? '明天' : item.weekday}}</text>
+        <text class="date-day">{{item.day}}</text>
+        <text class="date-tag" wx:if="{{item.type === 'holiday'}}">假</text>
+        <text class="date-tag weekend" wx:elif="{{item.type === 'weekend'}}">休</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 日期提示 -->
+  <view class="date-notice" wx:if="{{selectedDateInfo.type === 'holiday'}}">
+    <text class="notice-icon">🎉</text>
+    <text class="notice-text">{{selectedDateInfo.typeName}}，食堂可能不开餐，请确认后再预约</text>
+  </view>
+  <view class="date-notice weekend" wx:elif="{{selectedDateInfo.type === 'weekend'}}">
+    <text class="notice-icon">📅</text>
+    <text class="notice-text">周末，食堂可能不开餐，请确认后再预约</text>
+  </view>
+
+  <!-- 餐次列表 -->
+  <view class="meal-section">
+    <view class="section-title">选择餐次</view>
+    
+    <!-- 截止时间提示 -->
+    <view class="deadline-notice {{!canOrder ? 'expired' : ''}}" wx:if="{{deadlineText}}">
+      <text class="deadline-icon">{{canOrder ? '⏰' : '🚫'}}</text>
+      <text class="deadline-text">{{deadlineText}}</text>
+    </view>
+    
+    <view class="meal-list">
+      <view wx:for="{{meals}}" wx:key="value" class="meal-card {{item.ordered ? 'ordered' : ''}} {{item.isClosed ? 'closed' : ''}} {{!canOrder && !item.ordered ? 'disabled' : ''}}">
+        <view class="meal-info">
+          <text class="meal-icon">{{item.icon}}</text>
+          <view class="meal-detail">
+            <text class="meal-name">{{item.name}}</text>
+            <text class="meal-time">{{item.time}}</text>
+            <!-- 关闭原因提示 -->
+            <text class="meal-closed-reason" wx:if="{{item.isClosed}}">{{item.closeReason || '临时停餐'}}</text>
+          </view>
+        </view>
+        <!-- 已关闭状态（无论是否已预约，关闭后都显示已关闭） -->
+        <view wx:if="{{item.isClosed}}" class="closed-tag">
+          <text class="closed-icon">🚫</text>
+          <text>已关闭</text>
+        </view>
+        <!-- 已预约且未关闭状态 -->
+        <button 
+          wx:elif="{{item.ordered}}" 
+          class="cancel-btn" 
+          bindtap="cancelMeal" 
+          data-type="{{item.value}}"
+        >取消</button>
+        <!-- 可预约状态 -->
+        <button 
+          wx:else 
+          class="order-btn {{!canOrder ? 'disabled' : ''}}" 
+          bindtap="orderMeal" 
+          data-type="{{item.value}}"
+          disabled="{{!canOrder}}"
+        >{{canOrder ? '预约' : '已截止'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提示 -->
+  <view class="tips">
+    <text>提示：点击预约按钮即可完成预约，请按需预约避免浪费</text>
+  </view>
+</view>

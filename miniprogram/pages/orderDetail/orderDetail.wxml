@@ -1,0 +1,72 @@
+<!--订单详情页面-->
+<view class="page-container">
+  <view wx:if="{{loading}}" class="loading-container">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:elif="{{!order}}" class="empty-container">
+    <text>订单不存在</text>
+  </view>
+
+  <view wx:else>
+    <!-- 订单状态 -->
+    <view class="status-card card">
+      <view class="status-icon status-{{order.status}}">
+        <text wx:if="{{order.status === 'pending'}}">⏳</text>
+        <text wx:elif="{{order.status === 'confirmed'}}">✓</text>
+        <text wx:else>✕</text>
+      </view>
+      <text class="status-text">{{order.statusText}}</text>
+    </view>
+
+    <!-- 用餐信息 -->
+    <view class="info-card card">
+      <view class="info-title">用餐信息</view>
+      <view class="info-item">
+        <text class="info-label">用餐日期</text>
+        <text class="info-value">{{order.orderDate}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">餐次</text>
+        <text class="info-value">{{order.mealTypeText}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">用餐时间</text>
+        <text class="info-value">{{order.mealTime}}</text>
+      </view>
+    </view>
+
+    <!-- 菜品明细 -->
+    <view class="dishes-card card">
+      <view class="info-title">菜品明细</view>
+      <view wx:for="{{order.items}}" wx:key="menuId" class="dish-item">
+        <text class="dish-name">{{item.name}}</text>
+        <text class="dish-quantity">×{{item.quantity}}</text>
+      </view>
+    </view>
+
+    <!-- 订单信息 -->
+    <view class="order-info-card card">
+      <view class="info-title">订单信息</view>
+      <view class="info-item">
+        <text class="info-label">订单号</text>
+        <text class="info-value">{{order.orderNo}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">下单时间</text>
+        <text class="info-value">{{order.createTimeText}}</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="actions">
+      <button
+        wx:if="{{order.status === 'pending'}}"
+        class="btn-cancel"
+        bindtap="cancelOrder"
+      >
+        取消订单
+      </button>
+    </view>
+  </view>
+</view>

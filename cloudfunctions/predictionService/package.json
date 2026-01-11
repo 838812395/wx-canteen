@@ -1,0 +1,9 @@
+{
+  "name": "prediction-service",
+  "version": "1.0.0",
+  "description": "用量预测服务",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,94 @@
+<!--菜单管理页面-->
+<view class="page-container">
+  <!-- 餐次切换 -->
+  <view class="category-tabs card">
+    <view
+      wx:for="{{categories}}"
+      wx:key="value"
+      class="tab-item {{currentCategory === item.value ? 'active' : ''}}"
+      bindtap="switchCategory"
+      data-category="{{item.value}}"
+    >
+      <text class="tab-icon">{{item.icon}}</text>
+      <text class="tab-name">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- 菜单列表 -->
+  <view class="menu-list">
+    <view wx:if="{{loading}}" class="loading-container">
+      <text>加载中...</text>
+    </view>
+
+    <view wx:elif="{{menuList.length === 0}}" class="empty-container">
+      <text class="empty-icon">🍽️</text>
+      <text class="empty-text">暂无菜品，点击下方按钮添加</text>
+    </view>
+
+    <view wx:else>
+      <view
+        wx:for="{{menuList}}"
+        wx:key="_id"
+        class="menu-item card"
+      >
+        <image class="menu-image" src="{{item.image || '/images/default-dish.png'}}" mode="aspectFill"></image>
+        <view class="menu-info">
+          <text class="menu-name">{{item.name}}</text>
+          <text class="menu-desc">{{item.description}}</text>
+          <view class="menu-meta">
+            <text class="menu-category">{{item.categoryText}}</text>
+            <text class="menu-status {{item.isAvailable ? 'available' : 'unavailable'}}">
+              {{item.isAvailable ? '可用' : '已下架'}}
+            </text>
+          </view>
+        </view>
+        <view class="menu-actions">
+          <view class="btn-switch" bindtap="toggleAvailable" data-id="{{item._id}}" data-status="{{item.isAvailable}}">
+            {{item.isAvailable ? '下架' : '上架'}}
+          </view>
+          <view class="btn-edit" bindtap="editMenu" data-item="{{item}}">编辑</view>
+          <view class="btn-delete" bindtap="deleteMenu" data-id="{{item._id}}">删除</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加按钮 -->
+  <view class="add-btn" bindtap="addMenu">
+    <text>+</text>
+  </view>
+</view>
+
+<!-- 添加/编辑菜单弹窗 -->
+<view class="modal {{showModal ? 'show' : ''}}" catchtap="closeModal">
+  <view class="modal-content" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">{{editingMenu._id ? '编辑菜品' : '添加菜品'}}</text>
+      <view class="modal-close" bindtap="closeModal">×</view>
+    </view>
+    <view class="modal-body">
+      <view class="form-item">
+        <text class="form-label">菜品名称</text>
+        <input class="form-input" placeholder="请输入菜品名称" value="{{editingMenu.name}}" bindinput="onInputChange" data-field="name" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">菜品描述</text>
+        <textarea class="form-textarea" placeholder="请输入菜品描述" value="{{editingMenu.description}}" bindinput="onInputChange" data-field="description" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">餐次</text>
+        <picker class="form-picker" mode="selector" range="{{categories}}" range-key="name" value="{{categoryIndex}}" bindchange="onCategoryChange">
+          <view class="picker-value">{{editingMenu.categoryText || '请选择餐次'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">排序</text>
+        <input class="form-input" type="number" placeholder="数字越小越靠前" value="{{editingMenu.sort}}" bindinput="onInputChange" data-field="sort" />
+      </view>
+    </view>
+    <view class="modal-footer">
+      <button class="btn-cancel" bindtap="closeModal">取消</button>
+      <button class="btn-confirm" bindtap="saveMenu">保存</button>
+    </view>
+  </view>
+</view>

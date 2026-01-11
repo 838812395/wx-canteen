@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "订单统计",
+  "usingComponents": {},
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}

@@ -1,0 +1,68 @@
+/**app.wxss**/
+page {
+  /* Color Palette - Modern Minimalist */
+  --primary-color: #2c3e50; /* Deep Navy - Brand */
+  --accent-color: #2c3e50;  /* Same as primary for consistency */
+  --bg-color: #f7f8fa;      /* Cool Gray - Background */
+  --bg-muted: #f1f3f5;
+  --card-bg: #ffffff;       /* White - Surface */
+  --text-main: #333333;     /* Dark Grey - Primary Text */
+  --text-regular: #666666;
+  --text-secondary: #888888; /* Grey - Secondary Text */
+  --success-color: #27ae60; /* Green - Success */
+  --success-bg: rgba(39, 174, 96, 0.10);
+  --warning-color: #faad14;
+  --warning-bg: #fffbe6;
+  --info-color: #1677ff;
+  --info-bg: rgba(22, 119, 255, 0.10);
+  --danger-color: #e74c3c;  /* Red - Error/Cancel */
+  --danger-bg: rgba(231, 76, 60, 0.08);
+  --divider-color: #f0f0f0;
+  --border-color: rgba(0,0,0,0.06);
+  --border-light: rgba(0,0,0,0.03);
+  --icon-muted: rgba(0,0,0,0.35);
+  --border-radius: 16rpx;   /* Rounded corners */
+  --shadow-sm: 0 4rpx 16rpx rgba(0,0,0,0.03);
+  --shadow-md: 0 8rpx 24rpx rgba(0,0,0,0.05);
+  
+  background: var(--bg-color);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+  color: var(--text-main);
+  font-size: 28rpx;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 全局输入框字体修复 */
+input, textarea {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+  color: #333;
+  font-size: 28rpx;
+}
+
+button {
+  background: initial;
+  padding: 0;
+  margin: 0;
+}
+
+button:focus {
+  outline: 0;
+}
+
+button::after {
+  border: none;
+}
+
+.page-container {
+  min-height: 100vh;
+  background: var(--bg-color);
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  margin: 24rpx;
+  padding: 24rpx;
+  box-shadow: var(--shadow-md);
+  border: 1rpx solid var(--border-light);
+}

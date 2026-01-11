@@ -1,0 +1,152 @@
+<!--个人中心页面-->
+<view class="page-container">
+  <view class="header-bg"></view>
+
+  <view class="user-card">
+    <!-- 未登录状态 -->
+    <view wx:if="{{!userInfo}}" class="user-login">
+      <image class="default-avatar" src="/images/avatar.png" mode="aspectFill"></image>
+      <text class="login-tip">内部员工专用</text>
+      <button class="login-btn" bindtap="handleLogin">一键登录</button>
+      <text class="login-sub-tip">首次使用需验证身份</text>
+    </view>
+
+    <!-- 已登录状态 -->
+    <view wx:else class="user-info">
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image class="avatar" src="{{userInfo.avatarUrl || '/images/avatar.png'}}" mode="aspectFill"></image>
+      </button>
+      <view class="user-detail">
+        <text class="nickname">{{userInfo.name || userInfo.nickName}}</text>
+        <view class="user-badges">
+          <text wx:if="{{userInfo.isAdmin}}" class="admin-badge">管理员</text>
+          <text class="dept-badge">{{userInfo.department || '员工'}}</text>
+        </view>
+        <view class="employee-id-row">
+          <text class="employee-id">工号：{{userInfo.employeeId || '-'}}</text>
+          <text class="refresh-btn" bindtap="refreshUserInfo">🔄</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 登录验证弹窗 -->
+  <view wx:if="{{showLogin}}" class="login-modal">
+    <view class="modal-mask" bindtap="hideLoginModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">{{isFirstLogin ? '首次登录验证' : '切换账号'}}</text>
+        <text class="modal-close" bindtap="hideLoginModal">×</text>
+      </view>
+      <view class="modal-body">
+        <view class="verify-tip">
+          <text class="verify-icon">🔐</text>
+          <text>{{isFirstLogin ? '首次使用需验证员工身份' : '请输入要切换的员工信息'}}</text>
+        </view>
+        
+        <!-- 头像选择 -->
+        <view class="avatar-select">
+          <text class="input-label">选择头像</text>
+          <button class="avatar-choose-btn" open-type="chooseAvatar" bindchooseavatar="onChooseLoginAvatar">
+            <image class="avatar-preview" src="{{loginForm.avatarUrl || '/images/avatar.png'}}" mode="aspectFill"></image>
+            <text class="avatar-tip">点击选择微信头像</text>
+          </button>
+        </view>
+
+        <view class="input-group">
+          <text class="input-label">工号</text>
+          <input 
+            class="input-field" 
+            placeholder="请输入您的工号" 
+            value="{{loginForm.employeeId}}"
+            bindinput="onInputEmployeeId"
+          />
+        </view>
+        <view class="input-group">
+          <text class="input-label">姓名</text>
+          <input 
+            class="input-field" 
+            placeholder="请输入您的姓名" 
+            value="{{loginForm.name}}"
+            bindinput="onInputName"
+          />
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="hideLoginModal">取消</button>
+        <button class="confirm-btn" bindtap="handleEmployeeLogin">验证并登录</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{userInfo}}" class="stats-card">
+    <view class="stats-item">
+      <text class="stats-number">{{orderStats.total || 0}}</text>
+      <text class="stats-label">累计预约</text>
+    </view>
+    <view class="stats-item">
+      <text class="stats-number">{{orderStats.thisMonth || 0}}</text>
+      <text class="stats-label">本月预约</text>
+    </view>
+    <view class="stats-item">
+      <text class="stats-number">{{orderStats.thisWeek || 0}}</text>
+      <text class="stats-label">本周预约</text>
+    </view>
+  </view>
+
+  <view class="menu-list">
+    <view wx:if="{{userInfo && userInfo.isAdmin}}" class="menu-section">
+      <view class="section-title">管理功能</view>
+      <view class="menu-items">
+        <view class="menu-item" bindtap="goToPage" data-url="/pages/admin/statistics/statistics">
+          <view class="menu-item-left">
+            <text class="menu-icon">📊</text>
+            <text class="menu-text">订餐统计</text>
+          </view>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-item" bindtap="goToPage" data-url="/pages/admin/mealConfig/mealConfig">
+          <view class="menu-item-left">
+            <text class="menu-icon">🍽️</text>
+            <text class="menu-text">餐次管理</text>
+          </view>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-item" bindtap="goToPage" data-url="/pages/admin/employees/employees">
+          <view class="menu-item-left">
+            <text class="menu-icon">👥</text>
+            <text class="menu-text">员工管理</text>
+          </view>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="menu-section">
+      <view class="section-title">设置</view>
+      <view class="menu-items">
+        <view wx:if="{{userInfo}}" class="menu-item" bindtap="switchAccount">
+          <view class="menu-item-left">
+            <text class="menu-icon">🔄</text>
+            <text class="menu-text">切换账号</text>
+          </view>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-item" bindtap="showAbout">
+          <view class="menu-item-left">
+            <text class="menu-icon">ℹ️</text>
+            <text class="menu-text">关于我们</text>
+          </view>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view wx:if="{{userInfo}}" class="menu-item logout-item" bindtap="handleLogout">
+          <view class="menu-item-left">
+            <text class="menu-icon">🚪</text>
+            <text class="menu-text">退出登录</text>
+          </view>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

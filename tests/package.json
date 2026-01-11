@@ -1,0 +1,14 @@
+{
+  "name": "canteen-tests",
+  "version": "1.0.0",
+  "description": "食堂预约系统测试套件",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "fast-check": "^3.15.0"
+  }
+}

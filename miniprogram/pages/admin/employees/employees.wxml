@@ -1,0 +1,147 @@
+<!--员工管理-->
+<view class="page-container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input 
+        class="search-input" 
+        placeholder="搜索工号或姓名" 
+        placeholder-class="input-placeholder"
+        value="{{searchKey}}"
+        bindinput="onSearchInput"
+      />
+      <text wx:if="{{searchKey}}" class="clear-btn" bindtap="clearSearch">×</text>
+    </view>
+    <view class="add-btn" bindtap="openAddModal">+ 添加</view>
+  </view>
+
+  <!-- 部门管理入口 -->
+  <view class="dept-manage-bar" bindtap="openDeptManage">
+    <text>🏢 部门管理</text>
+    <text class="arrow">›</text>
+  </view>
+
+  <!-- 员工列表 -->
+  <view class="employee-list">
+    <view class="list-header">
+      <text class="header-count">共 {{filteredEmployees.length}} 人</text>
+    </view>
+    
+    <view wx:if="{{filteredEmployees.length === 0}}" class="empty-tip">
+      <text>{{searchKey ? '未找到匹配的员工' : '暂无员工数据'}}</text>
+    </view>
+
+    <view 
+      wx:for="{{filteredEmployees}}" 
+      wx:key="_id" 
+      class="employee-item"
+    >
+      <view class="emp-main" bindtap="openEditModal" data-emp="{{item}}">
+        <view class="emp-info">
+          <view class="emp-name-row">
+            <text class="emp-name">{{item.name}}</text>
+            <text wx:if="{{item.isAdmin}}" class="admin-tag">管理员</text>
+          </view>
+          <text class="emp-detail">{{item.employeeId}} · {{item.department || '未分配'}}</text>
+        </view>
+        <text class="edit-icon">✏️</text>
+      </view>
+      <view class="emp-actions">
+        <text class="delete-btn" catchtap="deleteEmployee" data-emp="{{item}}">删除</text>
+      </view>
+    </view>
+
+    <view wx:if="{{hasMore && !searchKey}}" class="load-more" bindtap="loadMore">
+      <text>{{loading ? '加载中...' : '加载更多'}}</text>
+    </view>
+  </view>
+
+  <!-- 添加/编辑弹窗 -->
+  <view wx:if="{{showModal}}" class="modal">
+    <view class="modal-mask" bindtap="closeModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">{{modalType === 'add' ? '添加员工' : '编辑员工'}}</text>
+        <text class="modal-close" bindtap="closeModal">×</text>
+      </view>
+      
+      <view class="modal-body">
+        <view class="form-item">
+          <text class="form-label">工号</text>
+          <input 
+            class="form-input" 
+            placeholder="请输入工号"
+            placeholder-class="input-placeholder"
+            value="{{form.employeeId}}"
+            bindinput="onInputEmployeeId"
+          />
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">姓名</text>
+          <input 
+            class="form-input" 
+            placeholder="请输入姓名"
+            placeholder-class="input-placeholder"
+            value="{{form.name}}"
+            bindinput="onInputName"
+          />
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">部门</text>
+          <picker mode="selector" range="{{departments}}" value="{{departmentIndex}}" bindchange="onDeptChange">
+            <view class="form-picker {{form.department ? '' : 'placeholder'}}">
+              {{form.department || '请选择部门'}}
+              <text class="picker-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+        
+        <view class="form-item switch-item">
+          <text class="form-label">管理员权限</text>
+          <switch checked="{{form.isAdmin}}" bindchange="onAdminChange" color="#2c3e50"/>
+        </view>
+      </view>
+      
+      <view class="modal-footer">
+        <button class="btn-cancel" bindtap="closeModal">取消</button>
+        <button class="btn-save" bindtap="saveEmployee">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 部门管理弹窗 -->
+  <view wx:if="{{showDeptModal}}" class="modal">
+    <view class="modal-mask" bindtap="closeDeptModal"></view>
+    <view class="modal-content dept-modal">
+      <view class="modal-header">
+        <text class="modal-title">部门管理</text>
+        <text class="modal-close" bindtap="closeDeptModal">×</text>
+      </view>
+      
+      <view class="modal-body">
+        <!-- 添加部门 -->
+        <view class="add-dept-row">
+          <input 
+            class="dept-input" 
+            placeholder="输入新部门名称"
+            placeholder-class="input-placeholder"
+            value="{{newDeptName}}"
+            bindinput="onNewDeptInput"
+          />
+          <view class="add-dept-btn" bindtap="addDepartment">添加</view>
+        </view>
+        
+        <!-- 部门列表 -->
+        <scroll-view class="dept-list" scroll-y>
+          <view wx:for="{{departments}}" wx:key="index" class="dept-item">
+            <text class="dept-name">{{item}}</text>
+            <text class="dept-delete" bindtap="deleteDepartment" data-index="{{index}}">×</text>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </view>
+</view>

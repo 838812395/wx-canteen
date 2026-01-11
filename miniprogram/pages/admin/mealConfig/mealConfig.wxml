@@ -1,0 +1,230 @@
+<!--餐次配置管理页面 - 增强版-->
+<view class="page-container">
+  <!-- 视图切换 -->
+  <view class="view-tabs">
+    <view class="tab-item {{viewMode === 'list' ? 'active' : ''}}" bindtap="switchView" data-mode="list">列表视图</view>
+    <view class="tab-item {{viewMode === 'calendar' ? 'active' : ''}}" bindtap="switchView" data-mode="calendar">日历视图</view>
+  </view>
+
+  <!-- 列表视图 -->
+  <block wx:if="{{viewMode === 'list'}}">
+    <!-- 日期选择 -->
+    <view class="date-section">
+      <view class="section-header">
+        <text class="section-title">选择日期</text>
+        <view class="batch-btn" bindtap="showBatchModal">批量操作</view>
+      </view>
+      <scroll-view class="date-list" scroll-x enable-flex>
+        <view
+          wx:for="{{dateList}}"
+          wx:key="date"
+          class="date-item {{selectedDate === item.date ? 'active' : ''}} {{item.isTomorrow ? 'tomorrow' : ''}} type-{{item.type}}"
+          bindtap="selectDate"
+          data-date="{{item.date}}"
+        >
+          <text class="date-weekday">{{item.isTomorrow ? '明天' : item.weekday}}</text>
+          <text class="date-day">{{item.display}}</text>
+          <text class="date-tag" wx:if="{{item.type === 'holiday'}}">假</text>
+          <text class="date-tag weekend" wx:elif="{{item.type === 'weekend'}}">休</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 日期提示 -->
+    <view class="date-notice" wx:if="{{selectedDateInfo.type === 'holiday'}}">
+      <text class="notice-icon">🎉</text>
+      <text class="notice-text">{{selectedDateInfo.typeName}}，建议关闭所有餐次</text>
+      <view class="quick-close-btn" bindtap="closeAllMeals">一键关闭</view>
+    </view>
+    <view class="date-notice weekend" wx:elif="{{selectedDateInfo.type === 'weekend'}}">
+      <text class="notice-icon">📅</text>
+      <text class="notice-text">周末，请确认是否需要开餐</text>
+      <view class="quick-close-btn" bindtap="closeAllMeals">一键关闭</view>
+    </view>
+
+    <!-- 餐次配置列表 -->
+    <view class="config-section">
+      <view class="section-title">餐次状态</view>
+      <view class="config-list">
+        <view wx:for="{{meals}}" wx:key="value" class="config-item {{item.isClosed ? 'closed' : ''}}">
+          <text class="meal-icon">{{item.icon}}</text>
+          <view class="config-info">
+            <text class="config-name">{{item.name}}</text>
+            <text class="status-tag {{item.isClosed ? 'closed' : 'open'}}">{{item.isClosed ? '已关闭' : '正常开放'}}</text>
+            <text class="config-reason" wx:if="{{item.isClosed && item.reason}}">原因：{{item.reason}}</text>
+          </view>
+          <switch
+            class="meal-switch"
+            checked="{{!item.isClosed}}"
+            bindchange="toggleMealStatus"
+            data-meal="{{item.value}}"
+            color="#27ae60"
+          />
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 日历视图 -->
+  <block wx:if="{{viewMode === 'calendar'}}">
+    <view class="calendar-section">
+      <!-- 月份导航 -->
+      <view class="calendar-header">
+        <view class="nav-btn" bindtap="prevMonth">‹</view>
+        <text class="month-title">{{calendarYear}}年{{calendarMonth}}月</text>
+        <view class="nav-btn" bindtap="nextMonth">›</view>
+      </view>
+      
+      <!-- 星期标题 -->
+      <view class="weekday-row">
+        <text class="weekday-cell" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">{{item}}</text>
+      </view>
+      
+      <!-- 日期格子 -->
+      <view class="calendar-grid">
+        <view 
+          wx:for="{{calendarDays}}" 
+          wx:key="date"
+          class="calendar-cell {{item.isCurrentMonth ? '' : 'other-month'}} {{item.isToday ? 'today' : ''}} {{item.isPast ? 'past' : ''}} {{selectedDate === item.date ? 'selected' : ''}} type-{{item.type}}"
+          bindtap="selectCalendarDate"
+          data-date="{{item.date}}"
+          data-selectable="{{item.isCurrentMonth && !item.isPast}}"
+        >
+          <text class="cell-day">{{item.day}}</text>
+          <view class="cell-status" wx:if="{{item.isCurrentMonth && !item.isPast}}">
+            <text class="dot closed" wx:if="{{item.closedCount > 0}}"></text>
+            <text class="dot open" wx:if="{{item.openCount > 0}}"></text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 图例 -->
+      <view class="calendar-legend">
+        <view class="legend-item"><text class="dot open"></text><text>有开放餐次</text></view>
+        <view class="legend-item"><text class="dot closed"></text><text>有关闭餐次</text></view>
+      </view>
+    </view>
+    
+    <!-- 选中日期的餐次状态 -->
+    <view class="config-section" wx:if="{{selectedDate}}">
+      <view class="section-title">{{selectedDateInfo.display}} {{selectedDateInfo.weekday}} 餐次状态</view>
+      <view class="config-list">
+        <view wx:for="{{meals}}" wx:key="value" class="config-item {{item.isClosed ? 'closed' : ''}}">
+          <text class="meal-icon">{{item.icon}}</text>
+          <view class="config-info">
+            <text class="config-name">{{item.name}}</text>
+            <text class="status-tag {{item.isClosed ? 'closed' : 'open'}}">{{item.isClosed ? '已关闭' : '正常开放'}}</text>
+          </view>
+          <switch
+            class="meal-switch"
+            checked="{{!item.isClosed}}"
+            bindchange="toggleMealStatus"
+            data-meal="{{item.value}}"
+            color="#27ae60"
+          />
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 默认配置 -->
+  <view class="default-config-section">
+    <view class="section-header">
+      <text class="section-title">默认配置</text>
+      <text class="section-desc">新日期将自动应用此配置</text>
+    </view>
+    <view class="default-item">
+      <text class="default-label">周末默认关闭</text>
+      <switch checked="{{defaultConfig.weekendClosed}}" bindchange="toggleWeekendDefault" color="#2c3e50"/>
+    </view>
+    <view class="default-item">
+      <text class="default-label">节假日默认关闭</text>
+      <switch checked="{{defaultConfig.holidayClosed}}" bindchange="toggleHolidayDefault" color="#2c3e50"/>
+    </view>
+  </view>
+
+  <!-- 说明 -->
+  <view class="tips">
+    <view class="tips-title">使用说明</view>
+    <view class="tips-item">• 关闭餐次后，用户将无法预约该日期的该餐次</view>
+    <view class="tips-item">• 红色标记为节假日，橙色标记为周末</view>
+    <view class="tips-item">• 可使用批量操作快速关闭多个日期</view>
+  </view>
+</view>
+
+<!-- 关闭原因弹窗 - 底部弹出式 -->
+<view class="bottom-modal {{showReasonModal ? 'show' : ''}}" catchtouchmove="preventMove">
+  <view class="modal-overlay" bindtap="cancelClose"></view>
+  <view class="modal-sheet">
+    <view class="sheet-header">
+      <text class="sheet-title">关闭{{currentMeal.name}}</text>
+      <view class="sheet-close" bindtap="cancelClose">✕</view>
+    </view>
+    
+    <view class="sheet-warning" wx:if="{{affectedCount > 0}}">
+      <text>⚠️ 当前已有 {{affectedCount}} 人预约了该餐次</text>
+    </view>
+    
+    <!-- 快捷模板 -->
+    <view class="template-section">
+      <text class="template-label">快捷选择</text>
+      <view class="template-list">
+        <view class="template-item {{closeReason === '临时停餐' ? 'active' : ''}}" bindtap="selectTemplate" data-reason="临时停餐">临时停餐</view>
+        <view class="template-item {{closeReason === '节假日停餐' ? 'active' : ''}}" bindtap="selectTemplate" data-reason="节假日停餐">节假日停餐</view>
+        <view class="template-item {{closeReason === '设备维护' ? 'active' : ''}}" bindtap="selectTemplate" data-reason="设备维护">设备维护</view>
+        <view class="template-item {{closeReason === '食材不足' ? 'active' : ''}}" bindtap="selectTemplate" data-reason="食材不足">食材不足</view>
+      </view>
+    </view>
+    
+    <view class="sheet-form">
+      <text class="form-label">关闭原因</text>
+      <input
+        class="form-input"
+        placeholder="请输入或选择关闭原因"
+        value="{{closeReason}}"
+        bindinput="onReasonInput"
+        maxlength="50"
+      />
+    </view>
+    
+    <view class="sheet-buttons">
+      <button class="btn-cancel" bindtap="cancelClose">取消</button>
+      <button class="btn-confirm" bindtap="confirmClose">确认关闭</button>
+    </view>
+  </view>
+</view>
+
+<!-- 批量操作弹窗 -->
+<view class="bottom-modal {{showBatchModal ? 'show' : ''}}" catchtouchmove="preventMove">
+  <view class="modal-overlay" bindtap="hideBatchModal"></view>
+  <view class="modal-sheet">
+    <view class="sheet-header">
+      <text class="sheet-title">批量操作</text>
+      <view class="sheet-close" bindtap="hideBatchModal">✕</view>
+    </view>
+    
+    <view class="batch-options">
+      <view class="batch-option" bindtap="batchCloseWeekends">
+        <text class="option-icon">📅</text>
+        <view class="option-info">
+          <text class="option-title">关闭所有周末</text>
+          <text class="option-desc">关闭未来14天内所有周末的全部餐次</text>
+        </view>
+      </view>
+      <view class="batch-option" bindtap="batchCloseHolidays">
+        <text class="option-icon">🎉</text>
+        <view class="option-info">
+          <text class="option-title">关闭所有节假日</text>
+          <text class="option-desc">关闭未来14天内所有节假日的全部餐次</text>
+        </view>
+      </view>
+      <view class="batch-option" bindtap="batchOpenAll">
+        <text class="option-icon">✅</text>
+        <view class="option-info">
+          <text class="option-title">开放所有日期</text>
+          <text class="option-desc">开放未来14天内所有日期的全部餐次</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
