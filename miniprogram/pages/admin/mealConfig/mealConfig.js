@@ -251,8 +251,14 @@ Page({
     if (date === this.data.selectedDate) return;
     const dateInfo = this.data.dateList.find(d => d.date === date);
     
-    // 不使用本地缓存，直接从云函数获取最新配置（确保应用默认配置）
-    this.setData({ selectedDate: date, selectedDateInfo: dateInfo });
+    // 先显示加载状态，清空当前餐次状态
+    const meals = this.data.meals.map(m => ({
+      ...m,
+      isClosed: false,
+      reason: ''
+    }));
+    
+    this.setData({ selectedDate: date, selectedDateInfo: dateInfo, meals, loading: true });
     this.loadMealConfig();
   },
 
