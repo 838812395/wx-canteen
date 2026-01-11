@@ -452,8 +452,8 @@ async function getDefaultConfig() {
       return {
         success: true,
         data: {
-          weekendClosed: result.data[0].weekendClosed || false,
-          holidayClosed: result.data[0].holidayClosed || true
+          weekendClosed: result.data[0].weekendClosed === true,
+          holidayClosed: result.data[0].holidayClosed !== false
         }
       };
     }

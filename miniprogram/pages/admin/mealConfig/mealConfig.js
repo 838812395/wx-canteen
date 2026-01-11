@@ -251,14 +251,8 @@ Page({
     if (date === this.data.selectedDate) return;
     const dateInfo = this.data.dateList.find(d => d.date === date);
     
-    const cachedConfig = configCache[date];
-    const meals = this.data.meals.map(m => ({
-      ...m,
-      isClosed: cachedConfig?.[m.value]?.isClosed || false,
-      reason: cachedConfig?.[m.value]?.reason || ''
-    }));
-    
-    this.setData({ selectedDate: date, selectedDateInfo: dateInfo, meals });
+    // 不使用本地缓存，直接从云函数获取最新配置（确保应用默认配置）
+    this.setData({ selectedDate: date, selectedDateInfo: dateInfo });
     this.loadMealConfig();
   },
 
@@ -280,7 +274,7 @@ Page({
         configCache[requestDate] = config;
         const meals = this.data.meals.map(meal => ({
           ...meal,
-          isClosed: config[meal.value]?.isClosed || false,
+          isClosed: config[meal.value]?.isClosed === true,
           reason: config[meal.value]?.reason || ''
         }));
         this.setData({ meals, loading: false });
@@ -562,7 +556,11 @@ Page({
           data: this.data.defaultConfig
         }
       });
+      // 清除本地缓存，强制重新加载
+      configCache = {};
       wx.showToast({ title: '已保存', icon: 'success' });
+      // 重新加载当前日期的配置
+      this.loadMealConfig();
     } catch (err) {
       wx.showToast({ title: '保存失败', icon: 'none' });
     }
