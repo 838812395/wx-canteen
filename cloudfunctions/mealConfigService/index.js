@@ -105,17 +105,52 @@ async function getMealConfig(data) {
     return { success: false, error: '缺少日期参数' };
   }
 
+  // 获取默认配置（周末/节假日默认关闭设置）
+  let defaultConfig = { weekendClosed: false, holidayClosed: true };
+  try {
+    const defaultResult = await db.collection('systemConfig')
+      .where({ type: 'mealDefault' })
+      .get();
+    if (defaultResult.data.length > 0) {
+      defaultConfig = {
+        weekendClosed: defaultResult.data[0].weekendClosed === true,
+        holidayClosed: defaultResult.data[0].holidayClosed !== false
+      };
+    }
+  } catch (err) {
+    console.log('获取默认配置失败，使用默认值');
+  }
+
+  // 判断日期类型
+  const dateType = getDateTypeForConfig(date);
+  const isWeekend = dateType === 'weekend';
+  const isHoliday = dateType === 'holiday';
+  
+  // 根据默认配置判断是否默认关闭
+  let defaultClosed = false;
+  let defaultReason = '';
+  
+  if (isWeekend && defaultConfig.weekendClosed) {
+    defaultClosed = true;
+    defaultReason = '周末停餐';
+  } else if (isHoliday && defaultConfig.holidayClosed) {
+    defaultClosed = true;
+    defaultReason = '节假日停餐';
+  }
+
+  // 构建配置对象（应用默认配置）
+  const config = {
+    breakfast: { isClosed: defaultClosed, reason: defaultReason },
+    lunch: { isClosed: defaultClosed, reason: defaultReason },
+    dinner: { isClosed: defaultClosed, reason: defaultReason }
+  };
+
+  // 查询手动配置的记录
   const result = await db.collection('mealConfig')
     .where({ date })
     .get();
 
-  // 构建配置对象
-  const config = {
-    breakfast: { isClosed: false, reason: '' },
-    lunch: { isClosed: false, reason: '' },
-    dinner: { isClosed: false, reason: '' }
-  };
-
+  // 手动配置会覆盖默认配置
   result.data.forEach(item => {
     if (config[item.mealType]) {
       config[item.mealType] = {
@@ -140,6 +175,23 @@ async function getMealConfigBatch(data) {
   }
 
   const _ = db.command;
+  
+  // 获取默认配置（周末/节假日默认关闭设置）
+  let defaultConfig = { weekendClosed: false, holidayClosed: true };
+  try {
+    const defaultResult = await db.collection('systemConfig')
+      .where({ type: 'mealDefault' })
+      .get();
+    if (defaultResult.data.length > 0) {
+      defaultConfig = {
+        weekendClosed: defaultResult.data[0].weekendClosed === true,
+        holidayClosed: defaultResult.data[0].holidayClosed !== false // 默认为true
+      };
+    }
+  } catch (err) {
+    console.log('获取默认配置失败，使用默认值');
+  }
+
   const result = await db.collection('mealConfig')
     .where({
       date: _.in(dates)
@@ -149,13 +201,31 @@ async function getMealConfigBatch(data) {
   // 按日期组织配置
   const configMap = {};
   dates.forEach(date => {
+    // 判断日期类型（周末或节假日）
+    const dateType = getDateTypeForConfig(date);
+    const isWeekend = dateType === 'weekend';
+    const isHoliday = dateType === 'holiday';
+    
+    // 根据默认配置判断是否默认关闭
+    let defaultClosed = false;
+    let defaultReason = '';
+    
+    if (isWeekend && defaultConfig.weekendClosed) {
+      defaultClosed = true;
+      defaultReason = '周末停餐';
+    } else if (isHoliday && defaultConfig.holidayClosed) {
+      defaultClosed = true;
+      defaultReason = '节假日停餐';
+    }
+    
     configMap[date] = {
-      breakfast: { isClosed: false, reason: '' },
-      lunch: { isClosed: false, reason: '' },
-      dinner: { isClosed: false, reason: '' }
+      breakfast: { isClosed: defaultClosed, reason: defaultReason },
+      lunch: { isClosed: defaultClosed, reason: defaultReason },
+      dinner: { isClosed: defaultClosed, reason: defaultReason }
     };
   });
 
+  // 手动配置的记录会覆盖默认配置
   result.data.forEach(item => {
     if (configMap[item.date] && configMap[item.date][item.mealType]) {
       configMap[item.date][item.mealType] = {
@@ -166,6 +236,74 @@ async function getMealConfigBatch(data) {
   });
 
   return { success: true, data: configMap };
+}
+
+/**
+ * 获取日期类型（用于配置判断）
+ * @param {string} dateStr - 日期字符串 YYYY-MM-DD
+ * @returns {string} 'workday' | 'weekend' | 'holiday'
+ */
+function getDateTypeForConfig(dateStr) {
+  // 2025-2026年法定节假日
+  const holidays = {
+    // 2025年
+    '2025-01-01': '元旦',
+    '2025-01-28': '春节', '2025-01-29': '春节', '2025-01-30': '春节',
+    '2025-01-31': '春节', '2025-02-01': '春节', '2025-02-02': '春节',
+    '2025-02-03': '春节', '2025-02-04': '春节',
+    '2025-04-04': '清明节', '2025-04-05': '清明节', '2025-04-06': '清明节',
+    '2025-05-01': '劳动节', '2025-05-02': '劳动节', '2025-05-03': '劳动节',
+    '2025-05-04': '劳动节', '2025-05-05': '劳动节',
+    '2025-05-31': '端午节', '2025-06-01': '端午节', '2025-06-02': '端午节',
+    '2025-10-01': '国庆节', '2025-10-02': '国庆节', '2025-10-03': '国庆节',
+    '2025-10-04': '国庆节', '2025-10-05': '国庆节', '2025-10-06': '国庆节',
+    '2025-10-07': '国庆节', '2025-10-08': '国庆节',
+    '2025-10-06': '中秋节',
+    // 2026年
+    '2026-01-01': '元旦', '2026-01-02': '元旦', '2026-01-03': '元旦',
+    '2026-02-16': '春节', '2026-02-17': '春节', '2026-02-18': '春节',
+    '2026-02-19': '春节', '2026-02-20': '春节', '2026-02-21': '春节',
+    '2026-02-22': '春节',
+    '2026-04-05': '清明节', '2026-04-06': '清明节', '2026-04-07': '清明节',
+    '2026-05-01': '劳动节', '2026-05-02': '劳动节', '2026-05-03': '劳动节',
+    '2026-05-04': '劳动节', '2026-05-05': '劳动节',
+    '2026-06-19': '端午节', '2026-06-20': '端午节', '2026-06-21': '端午节',
+    '2026-09-25': '中秋节', '2026-09-26': '中秋节', '2026-09-27': '中秋节',
+    '2026-10-01': '国庆节', '2026-10-02': '国庆节', '2026-10-03': '国庆节',
+    '2026-10-04': '国庆节', '2026-10-05': '国庆节', '2026-10-06': '国庆节',
+    '2026-10-07': '国庆节'
+  };
+  
+  // 调休工作日（这些日期虽然是周末但要上班）
+  const workdays = [
+    // 2025年调休
+    '2025-01-26', '2025-02-08',
+    '2025-04-27',
+    '2025-09-28', '2025-10-11',
+    // 2026年调休
+    '2026-02-14', '2026-02-15', '2026-02-28',
+    '2026-09-27',
+    '2026-10-10'
+  ];
+  
+  // 检查是否是节假日
+  if (holidays[dateStr]) {
+    return 'holiday';
+  }
+  
+  // 检查是否是调休工作日
+  if (workdays.includes(dateStr)) {
+    return 'workday';
+  }
+  
+  // 检查是否是周末
+  const date = new Date(dateStr);
+  const dayOfWeek = date.getDay();
+  if (dayOfWeek === 0 || dayOfWeek === 6) {
+    return 'weekend';
+  }
+  
+  return 'workday';
 }
 
 /**
