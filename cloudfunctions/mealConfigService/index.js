@@ -126,6 +126,8 @@ async function getMealConfig(data) {
   const isWeekend = dateType === 'weekend';
   const isHoliday = dateType === 'holiday';
   
+  console.log(`getMealConfig: date=${date}, dateType=${dateType}, weekendClosed=${defaultConfig.weekendClosed}, holidayClosed=${defaultConfig.holidayClosed}`);
+  
   // 根据默认配置判断是否默认关闭
   let defaultClosed = false;
   let defaultReason = '';
@@ -137,6 +139,8 @@ async function getMealConfig(data) {
     defaultClosed = true;
     defaultReason = '节假日停餐';
   }
+  
+  console.log(`getMealConfig: defaultClosed=${defaultClosed}, defaultReason=${defaultReason}`);
 
   // 构建配置对象（应用默认配置）
   const config = {
@@ -296,9 +300,16 @@ function getDateTypeForConfig(dateStr) {
     return 'workday';
   }
   
-  // 检查是否是周末
-  const date = new Date(dateStr);
+  // 检查是否是周末 - 使用字符串解析避免时区问题
+  const parts = dateStr.split('-');
+  const year = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10) - 1; // 月份从0开始
+  const day = parseInt(parts[2], 10);
+  const date = new Date(year, month, day);
   const dayOfWeek = date.getDay();
+  
+  console.log(`日期判断: ${dateStr}, dayOfWeek=${dayOfWeek}, isWeekend=${dayOfWeek === 0 || dayOfWeek === 6}`);
+  
   if (dayOfWeek === 0 || dayOfWeek === 6) {
     return 'weekend';
   }
